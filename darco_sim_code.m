@@ -21,6 +21,9 @@ P_droop_ref_data = simOut.logsout.get("P_droop_ref").Values;
 % Virtual input power reference (difference of droop and external)
 P_input_ref_data = simOut.logsout.get("P_input_ref").Values;
 
+% Virtual damping power (from frequency deviation)
+P_damp_data = simOut.logsout.get("P_damp").Values;
+
 % GFM output power (assumed constant)
 P_vsm_data = simOut.logsout.get("P_vsm").Values;
 P_vsm_X = P_input_ref_data.Time;
@@ -40,8 +43,9 @@ P_ext_ref_data.plot();
 hold on;
 P_droop_ref_data.plot();
 P_input_ref_data.plot();
+P_damp_data.plot();
 plot(P_vsm_X, P_vsm_Y);
-legend("P_{ext}^*", "P_{droop}^*", "P_{input}^*", "P_{output}");
+legend("P_{ext}^*", "P_{droop}^*", "P_{input}^*", "P_{damp}", "P_{output}");
 ylabel("Reference Power")
 title("Effect of Frequency-Droop Controller on Input Power Reference");
 hold off;

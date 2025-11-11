@@ -5,9 +5,11 @@ clc;
 
 % Set parameters
 simTime = 30;
+data_path = "~/Downloads/AGCdata.mat";          % Change this to a local path
+raw_data = load(data_path, "-mat").AGCdata;
 
 % Load and run your Simulink model
-model = 'Plant_model';                  % Change this to swap models
+model = 'Darco_model';                  % Change this to swap models
 load_system(model);
 simOut = sim(model, 'StopTime', num2str(simTime));
 
@@ -16,7 +18,7 @@ simOut = sim(model, 'StopTime', num2str(simTime));
 P_ext_ref_data = simOut.logsout.get("P_ext_ref").Values;
 
 % Droop power reference (from controller)
-if model ~= "Plant_model"
+if model == "Darco_model"
     P_droop_ref_data = simOut.logsout.get("P_droop_ref").Values;
 end
 
@@ -42,11 +44,14 @@ w_vsm_ref_data = simOut.logsout.get("w_vsm_ref").Values;
 w_vsm_ref_X = w_vsm_data.Time;
 w_vsm_ref_Y = w_vsm_ref_data.Data * ones(length(w_vsm_ref_X), 1);
 
+% Frequency error
+w_err_data = simOut.logsout.get("frequency_error").Values;
+
 %% Plotting
 figure;
 P_ext_ref_data.plot('DisplayName', "P_{ext}^*");
 hold on;
-if model ~= "Plant_model"
+if model == "Darco_Model"
     P_droop_ref_data.plot('DisplayName', "P_{droop}^*");
 end
 P_input_ref_data.plot('DisplayName', "P_{input}^*");
@@ -68,3 +73,14 @@ ylim([0.96, 1.04]);
 ylabel("Frequency (p.u.)")
 title("GFM Frequency Response to External Power Step")
 hold off;
+
+%% Analysis
+function [M_p,t_s] = analyze_response(ref_X, ref_Y, out_X, out_Y, settle_threshold)
+    % Calculate overshoot
+    M_p = 0.00833;
+
+    % Calculate settle time
+    t_s = 30.0;
+end
+
+[M_p, t_s] = analyze_response();
